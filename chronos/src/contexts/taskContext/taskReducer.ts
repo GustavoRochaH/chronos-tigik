@@ -1,5 +1,5 @@
 import { TaskStateModel } from "../../models/taskStateModel";
-/* import { getNextCycle } from "../../utils/getNextCycle"; */
+import { getNextCycle } from "../../utils/getNextCycle";
 import { formatSecondsToMinutes } from "../../utils/formatSecondsToMinutes";
 import { TaskActionModel, TaskActionTypes } from "./taskActions";
 
@@ -8,12 +8,36 @@ export function taskReducer(
   action: TaskActionModel,
 ): TaskStateModel {
   switch (action.type) {
+    case TaskActionTypes.START_TASK: {
+      const newTask = action.payload;
+      const secondsRemaining = newTask.duration * 60;
+
+      return {
+        ...state,
+        activeTask: newTask,
+        currentCycle: getNextCycle(state.currentCycle),
+        secondsRemaining,
+        formattedSecondsRemaining:
+          formatSecondsToMinutes(secondsRemaining),
+        tasks: [...state.tasks, newTask],
+      };
+    }
+
+    case TaskActionTypes.INTERRUPT_TASK: {
+      return {
+        ...state,
+        activeTask: null,
+        secondsRemaining: 0,
+        formattedSecondsRemaining: "00:00",
+        tasks: state.tasks.map((task) =>
+          state.activeTask?.id === task.id
+            ? { ...task, interruptDate: Date.now() }
+            : task,
+        ),
+      };
+    }
+
     case TaskActionTypes.COMPLETE_TASK: {
-
-/*       const newTask = action.payload;
-      const nextCycle = getNextCycle(state.currentCycle);
-      const secondsRemaining = newTask.duration * 60; */
-
       return {
         ...state,
 
